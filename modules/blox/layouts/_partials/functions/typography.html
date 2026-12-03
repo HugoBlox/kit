@@ -128,31 +128,38 @@
   {{ end }}
 {{ end }}
 
-{{/* Build Google Fonts URL */}}
-{{ $gf_families := slice }}
-{{ $seen := dict }}
+{{/* Build Google Fonts URL: collect weights per font family across roles, keeping role order */}}
+{{ $gf_names := slice }}
+{{ $gf_weights := dict }}
+{{ $gf_variable := dict }}
 {{ range $role := $roles }}
   {{ with index $resolve_family $role }}
     {{ if .google }}
       {{ $name := .name }}
-      {{ $is_variable := index $variable $role | default false }}
-      {{/* Use full range for variable fonts, discrete weights for static */}}
-      {{ $weight_spec := "" }}
-      {{ if $is_variable }}
-        {{ $weight_spec = "100..900" }}
-      {{ else }}
-        {{ $role_weights := index $weights $role | default (slice 400) }}
-        {{ $weight_spec = delimit $role_weights "," }}
+      {{ if not (index $gf_weights $name) }}
+        {{ $gf_names = $gf_names | append $name }}
       {{ end }}
-      {{/* Dedup key includes weight spec so the same font can appear as both static and variable if needed */}}
-      {{ $dedup_key := printf "%s|%s" $name $weight_spec }}
-      {{ if not (index $seen $dedup_key) }}
-        {{ $seen = merge $seen (dict $dedup_key true) }}
-        {{ $encoded := replace $name " " "+" }}
-        {{ $gf_families = $gf_families | append (printf "%s:wght@%s" $encoded $weight_spec) }}
+      {{ $role_weights := index $weights $role | default (slice 400) }}
+      {{ $gf_weights = merge $gf_weights (dict $name ((index $gf_weights $name | default slice) | append $role_weights)) }}
+      {{ if index $variable $role }}
+        {{ $gf_variable = merge $gf_variable (dict $name true) }}
       {{ end }}
     {{ end }}
   {{ end }}
+{{ end }}
+
+{{ $gf_families := slice }}
+{{ range $name := $gf_names }}
+  {{ $ws := index $gf_weights $name | uniq | sort }}
+  {{/* Variable fonts request the range covered by the pack's weights (a full 100..900 range fails for
+       fonts with a narrower weight axis); a single weight is sent alone, since "600..600" is rejected.
+       Static weights are separated by ";" as the css2 API requires. */}}
+  {{ $weight_spec := delimit $ws ";" }}
+  {{ if and (index $gf_variable $name) (gt (len $ws) 1) }}
+    {{ $weight_spec = printf "%v..%v" (index $ws 0) (index $ws (sub (len $ws) 1)) }}
+  {{ end }}
+  {{ $encoded := replace $name " " "+" }}
+  {{ $gf_families = $gf_families | append (printf "%s:wght@%s" $encoded $weight_spec) }}
 {{ end }}
 
 {{ if gt (len $gf_families) 0 }}

@@ -28,4 +28,4 @@
 
 **Thank you for your contribution!**
 
-- [ ] By checking this box, I confirm that I have read and agree to the [HugoBlox Contributor License Agreement (CLA)](/.github/CLA.md).
+- [ ] By checking this box, I confirm that I have read and agree to the [HugoBlox Contributor License Agreement (CLA)](https://github.com/HugoBlox/kit/blob/main/.github/CLA.md).

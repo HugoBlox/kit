@@ -165,6 +165,8 @@ hugoblox:
     # Academic citations (disabled for developer portfolio)
     citations:
       style: apa                        # apa | mla | chicago | ieee
+    # Display width of Markdown images, in pixels (default 760)
+    # image_width: 760
 
   # ────────────────────────────────────────────────────────────────────────────
   # SEARCH

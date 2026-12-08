@@ -76,6 +76,8 @@ hugoblox:
       enable: true
     reading_time:
       enable: true
+    # Display width of Markdown images, in pixels (default 760)
+    # image_width: 760
 
   # ────────────────────────────────────────────────────────────────────────────
   # SEARCH

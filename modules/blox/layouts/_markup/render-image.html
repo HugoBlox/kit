@@ -42,14 +42,15 @@
            {{- with $height }} height="{{.}}"{{end}}
            {{- with $img_class }} class="{{.}}"{{end}} />
         {{- else }}
-          {{/* Process responsive images - use 760px as default display size */}}
-          {{- $img_md := $img.Fit "760x760 webp" -}}
+          {{/* Process responsive images - display size from `hugoblox.content.image_width` (default 760px) */}}
+          {{- $display_width := int (site.Params.hugoblox.content.image_width | default 760) -}}
+          {{- $img_md := $img.Fit (printf "%dx%d webp" $display_width $display_width) -}}
           {{- $responsive := partial "functions/process_responsive_image.html" (dict "image" $img_md "mode" "responsive") -}}
           {{- $width := $width | default $img_md.Width -}}
           {{- $height := $height | default $img_md.Height -}}
           <img alt="{{ $alt }}" 
                srcset="{{ $responsive.srcset }}"
-               sizes="(max-width: 480px) 100vw, (max-width: 768px) 90vw, (max-width: 1024px) 80vw, 760px"
+               sizes="(max-width: 480px) 100vw, (max-width: 768px) 90vw, (max-width: 1024px) 80vw, {{ $display_width }}px"
                src="{{ $responsive.fallback.RelPermalink }}"
                width="{{ $width }}"
                height="{{ $height }}"

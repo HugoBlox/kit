@@ -116,7 +116,9 @@ function MapCanvas({location, zoom, markers, provider, style, interactive, attri
 
       if (pins.length > 1) {
         const bounds = new lib.LngLatBounds();
-        pins.forEach((m) => bounds.extend([m.lng, m.lat]));
+        pins.forEach((m) => {
+          bounds.extend([m.lng, m.lat]);
+        });
         map.once("load", () => map.fitBounds(bounds, {padding: 60, maxZoom: 15, duration: 0}));
       }
 

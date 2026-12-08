@@ -1,5 +1,5 @@
-import {useState, useEffect, useRef, useCallback} from "preact/hooks";
 import {createPortal} from "preact/compat";
+import {useCallback, useEffect, useRef, useState} from "preact/hooks";
 
 /*
  * Gallery block — grid / masonry / justified / carousel / slideshow + Preact
@@ -444,8 +444,10 @@ function SlideshowView({items, design, openLightbox, aspectClass, sizes}) {
   const captionPosition = design.caption_position || "below";
 
   return (
-    <div
+    <section
       class="relative"
+      aria-roledescription="carousel"
+      aria-label="Image carousel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={onTouchStart}
@@ -543,7 +545,7 @@ function SlideshowView({items, design, openLightbox, aspectClass, sizes}) {
           {item.caption && <div dangerouslySetInnerHTML={{__html: item.caption}} />}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -589,6 +591,7 @@ function Lightbox({items, index, onClose, onPrev, onNext}) {
   if (!item) return null;
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the lightbox through the window keydown listener above
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm"
       role="dialog"
@@ -643,6 +646,7 @@ function Lightbox({items, index, onClose, onPrev, onNext}) {
         </>
       )}
 
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops a click on the image from reaching the backdrop's close handler */}
       <figure class="relative flex flex-col items-center justify-center max-w-[95vw] max-h-[95vh]" onClick={(e) => e.stopPropagation()}>
         <img
           src={item.src}
